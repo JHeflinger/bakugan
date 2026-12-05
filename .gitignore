@@ -4,3 +4,5 @@ build/*
 *.so.*
 *.onnx
 foldaball_out/*
+results/*
+scripts/multirun_configs/*
