@@ -8,6 +8,10 @@ fi
 
 INPUT_SHAPE="$1"
 
+# The mesh's name without its folder or extension (zard.obj -> zard)
+SHAPE_NAME="$(basename -- "$INPUT_SHAPE")"
+SHAPE_NAME="${SHAPE_NAME%.*}"
+
 # Find directory containing this script
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -59,10 +63,17 @@ for i in "${!PANES[@]}"; do
   pane="${PANES[$i]}"
   config="${FILES[$i]}"
 
-  echo "Launching $INPUT_SHAPE with $config"
+  # The config's name without its folder or extension, with anything odd turned into _ (it becomes part of a file name)
+  config_name="$(basename -- "$config")"
+  config_name="${config_name%.*}"
+  config_name="${config_name//[^A-Za-z0-9._-]/_}"
+  # output.name names the files and the run's folder: <mesh>_<config>_1/<mesh>_<config>.txt, ...
+  run_name="${SHAPE_NAME}_${config_name}"
+
+  echo "Launching $INPUT_SHAPE with $config (results named $run_name)"
 
   tmux send-keys -t "$pane" "cd ../" C-m
-  tmux send-keys -t "$pane" "tiny -r optimize \"../../models/OBJ/naked/$INPUT_SHAPE\" -c \"$config\"" C-m
+  tmux send-keys -t "$pane" "tiny -r optimize \"../../models/OBJ/naked/$INPUT_SHAPE\" -c \"$config\" -s output.name=$run_name" C-m
 done
 
 # Attach
